@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaleCode UK — The Stone of Destiny</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+```
+body {
+  background: #0a0a1a;
+  color: #fff;
+  font-family: 'Georgia', serif;
+  overflow-x: hidden;
+}
+
+/* ── SPLASH SCREEN ── */
+#splash {
+  position: fixed; inset: 0;
+  background: linear-gradient(160deg, #0d1b3e 0%, #1a0a0a 100%);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 1000; padding: 30px;
+  text-align: center;
+}
+#splash .castle-icon { font-size: 70px; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+#splash h1 { font-size: 28px; color: #c8a951; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+#splash p  { font-size: 14px; color: #aaa; margin-bottom: 32px; letter-spacing: 1px; }
+#splash .tagline { font-size: 16px; color: #e0c97a; margin-bottom: 40px; font-style: italic; }
+#start-btn {
+  background: linear-gradient(135deg, #c8a951, #a07830);
+  color: #0d1b3e; border: none; padding: 16px 40px;
+  font-size: 18px; font-family: Georgia, serif;
+  font-weight: bold; border-radius: 50px; cursor: pointer;
+  letter-spacing: 2px; text-transform: uppercase;
+  box-shadow: 0 0 30px rgba(200,169,81,0.4);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{box-shadow:0 0 20px rgba(200,169,81,0.4)} 50%{box-shadow:0 0 45px rgba(200,169,81,0.8)} }
+
+/* ── MAIN STORY CONTAINER ── */
+#story-container {
+  display: none; min-height: 100vh;
+  background: linear-gradient(160deg, #0d1b3e 0%, #1a0a0a 100%);
+}
+
+/* ── PROGRESS BAR ── */
+#progress-bar-wrap {
+  position: fixed; top: 0; left: 0; right: 0; height: 4px;
+  background: rgba(255,255,255,0.1); z-index: 999;
+}
+#progress-bar { height: 100%; background: linear-gradient(90deg,#c8a951,#fff); width: 0%; transition: width 0.5s; }
+
+/* ── CHAPTER CARD ── */
+.chapter {
+  display: none; min-height: 100vh;
+  padding: 60px 24px 120px;
+  flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; animation: fadeIn 0.8s ease;
+}
+.chapter.active { display: flex; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+.chapter-number {
+  font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+  color: #c8a951; margin-bottom: 8px;
+}
+.chapter-icon { font-size: 64px; margin: 16px 0; }
+.chapter-title {
+  font-size: 26px; color: #c8a951; margin-bottom: 6px;
+  text-shadow: 0 0 20px rgba(200,169,81,0.5);
+  line-height: 1.3;
+}
+.chapter-subtitle {
+  font-size: 13px; color: #888; letter-spacing: 2px;
+  text-transform: uppercase; margin-bottom: 28px;
+}
+.divider {
+  width: 60px; height: 2px;
+  background: linear-gradient(90deg, transparent, #c8a951, transparent);
+  margin: 0 auto 28px;
+}
+.story-text {
+  font-size: 16px; line-height: 1.9; color: #ddd;
+  max-width: 520px; margin: 0 auto 16px;
+}
+.story-text .highlight {
+  color: #c8a951; font-weight: bold;
+}
+.story-text .dramatic {
+  color: #fff; font-size: 18px; font-style: italic;
+  display: block; margin: 16px 0;
+}
+
+/* ── QUOTE BOX ── */
+.quote-box {
+  background: rgba(200,169,81,0.08);
+  border-left: 3px solid #c8a951;
+  border-radius: 8px; padding: 20px 24px;
+  margin: 20px auto; max-width: 480px; text-align: left;
+  font-style: italic; color: #e0c97a; font-size: 15px; line-height: 1.7;
+}
+
+/* ── FACT PILLS ── */
+.facts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 20px 0; }
+.fact-pill {
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(200,169,81,0.3);
+  border-radius: 20px; padding: 8px 16px; font-size: 13px; color: #c8a951;
+}
+
+/* ── NEXT BUTTON ── */
+.next-btn {
+  background: linear-gradient(135deg, #c8a951, #a07830);
+  color: #0d1b3e; border: none; padding: 14px 36px;
+  font-size: 16px; font-family: Georgia, serif;
+  font-weight: bold; border-radius: 50px; cursor: pointer;
+  letter-spacing: 1px; margin-top: 32px;
+  box-shadow: 0 4px 20px rgba(200,169,81,0.3);
+}
+.next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(200,169,81,0.5); transition: all 0.2s; }
+
+/* ── REWARD SCREEN ── */
+#reward {
+  display: none; min-height: 100vh; padding: 60px 24px;
+  flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse at center, #1a2a0a 0%, #0a0a1a 70%);
+  animation: fadeIn 1s ease;
+}
+#reward.active { display: flex; }
+.reward-icon { font-size: 80px; margin-bottom: 20px; animation: float 3s ease-in-out infinite; }
+.reward-title { font-size: 30px; color: #c8a951; margin-bottom: 10px; }
+.reward-sub { font-size: 14px; color: #aaa; letter-spacing: 2px; margin-bottom: 32px; text-transform: uppercase; }
+.code-box {
+  background: rgba(200,169,81,0.12);
+  border: 2px solid #c8a951; border-radius: 16px;
+  padding: 28px 40px; margin: 20px 0;
+}
+.code-label { font-size: 12px; color: #888; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; }
+.discount-code {
+  font-size: 38px; font-weight: bold; color: #fff;
+  letter-spacing: 6px; text-shadow: 0 0 20px rgba(200,169,81,0.8);
+}
+.code-value { font-size: 14px; color: #c8a951; margin-top: 10px; }
+.reward-msg { font-size: 15px; color: #ccc; max-width: 420px; line-height: 1.8; margin: 20px 0; }
+.shop-btn {
+  background: linear-gradient(135deg, #c8a951, #a07830);
+  color: #0d1b3e; border: none; padding: 16px 44px;
+  font-size: 18px; font-family: Georgia, serif;
+  font-weight: bold; border-radius: 50px; cursor: pointer;
+  letter-spacing: 1px; margin-top: 20px;
+  box-shadow: 0 0 30px rgba(200,169,81,0.4);
+}
+.series-hint {
+  margin-top: 40px; padding: 20px; max-width: 420px;
+  background: rgba(255,255,255,0.05); border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.series-hint p { font-size: 14px; color: #aaa; line-height: 1.7; }
+.series-hint strong { color: #c8a951; }
+
+/* ── STARS BG ── */
+.stars { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
+.star { position:absolute; border-radius:50%; background:#fff; animation: twinkle 3s infinite; }
+@keyframes twinkle { 0%,100%{opacity:0.2} 50%{opacity:0.9} }
+
+/* keep content above stars */
+#splash, #story-container, #reward { position: relative; z-index: 1; }
+```
+
+  </style>
+</head>
+<body>
+
+<!-- Starfield -->
+
+<div class="stars" id="stars"></div>
+
+<!-- ══ SPLASH ══ -->
+
+<div id="splash">
+  <div class="castle-icon">🏰</div>
+  <h1>TaleCode UK</h1>
+  <p>Edinburgh Castle Edition</p>
+  <div class="tagline">"Every scan unlocks a story."</div>
+  <button id="start-btn" onclick="startStory()">Begin Your Story ▶</button>
+</div>
+
+<!-- ══ STORY ══ -->
+
+<div id="story-container">
+
+  <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+
+  <!-- CHAPTER 1 -->
+
+  <div class="chapter active" id="ch1">
+    <div class="chapter-number">Chapter 1 of 5</div>
+    <div class="chapter-icon">⚔️</div>
+    <h2 class="chapter-title">The Sacred Stone</h2>
+    <div class="chapter-subtitle">3000 BC – 1296 AD</div>
+    <div class="divider"></div>
+    <p class="story-text">
+      Long before Edinburgh Castle stood upon its volcanic rock, a stone existed that carried the weight of a nation's soul.
+      <span class="dramatic">"Whoever sits upon it shall rule."</span>
+      The <span class="highlight">Stone of Destiny</span> — a simple block of sandstone, 26 inches long — had been used to crown every Scottish King for over <span class="highlight">500 years</span>.
+    </p>
+    <p class="story-text">
+      Kings like <span class="highlight">Macbeth</span>. Kings like <span class="highlight">Robert the Bruce</span>. All sat upon it. All were bound to it.
+      The Scottish people believed: where the Stone rested, Scotland's heart beat.
+    </p>
+    <div class="facts">
+      <span class="fact-pill">📅 Used since 843 AD</span>
+      <span class="fact-pill">⚖️ Weighs 152 kg</span>
+      <span class="fact-pill">🪨 Red Perthshire sandstone</span>
+    </div>
+    <button class="next-btn" onclick="nextChapter(2)">Continue ▶</button>
+  </div>
+
+  <!-- CHAPTER 2 -->
+
+  <div class="chapter" id="ch2">
+    <div class="chapter-number">Chapter 2 of 5</div>
+    <div class="chapter-icon">🗡️</div>
+    <h2 class="chapter-title">The Theft</h2>
+    <div class="chapter-subtitle">1296 AD — Edward I Strikes</div>
+    <div class="divider"></div>
+    <p class="story-text">
+      In <span class="highlight">1296</span>, England's King Edward I — known as <span class="highlight">"The Hammer of the Scots"</span> — invaded Scotland.
+      His armies tore through the country. His mission was not just conquest.
+      <span class="dramatic">He wanted Scotland's soul.</span>
+    </p>
+    <p class="story-text">
+      Edward seized the Stone of Destiny and carried it south to London.
+      He had a special throne built at <span class="highlight">Westminster Abbey</span> — with a shelf underneath, so every English monarch would be crowned sitting above the stolen Scottish stone.
+    </p>
+    <div class="quote-box">
+      "He did not just take a stone. He took Scotland's identity. And Scotland never forgot."
+    </div>
+    <p class="story-text">
+      For <span class="highlight">700 years</span>, every English and British monarch — including Queen Victoria, King George VI, Queen Elizabeth II — was crowned above Scotland's stolen stone.
+    </p>
+    <button class="next-btn" onclick="nextChapter(3)">Continue ▶</button>
+  </div>
+
+  <!-- CHAPTER 3 -->
+
+  <div class="chapter" id="ch3">
+    <div class="chapter-number">Chapter 3 of 5</div>
+    <div class="chapter-icon">🎓</div>
+    <h2 class="chapter-title">The Student Rebellion</h2>
+    <div class="chapter-subtitle">Christmas Night, 1950</div>
+    <div class="divider"></div>
+    <p class="story-text">
+      <span class="dramatic">It was Christmas Night, 1950.</span>
+      Four young Scottish university students — armed with nothing but courage and a pry bar — broke into <span class="highlight">Westminster Abbey</span> in the dead of night.
+    </p>
+    <p class="story-text">
+      <span class="highlight">Ian Hamilton, Gavin Vernon, Kay Matheson, and Alan Stuart.</span>
+      Average age: 23. Their plan: steal back what Edward had taken 654 years earlier.
+    </p>
+    <p class="story-text">
+      In the chaos of the break-in, the stone split in two. They smuggled both pieces out — one in a car boot, one under a coat — and drove north through a nation on lockdown.
+    </p>
+    <div class="quote-box">
+      "All of Britain went into an uproar. Police closed the border between England and Scotland for the first time in centuries."
+    </div>
+    <p class="story-text">
+      Four months later, the Stone was found — wrapped in a <span class="highlight">Scottish Saltire flag</span> — at the altar of <span class="highlight">Arbroath Abbey</span>, where Scotland's Declaration of Independence had been signed in 1320.
+    </p>
+    <div class="facts">
+      <span class="fact-pill">🎄 Christmas Night break-in</span>
+      <span class="fact-pill">👤 4 students</span>
+      <span class="fact-pill">🏴󠁧󠁢󠁳󠁣󠁴󠁿 Found at Arbroath</span>
+    </div>
+    <button class="next-btn" onclick="nextChapter(4)">Continue ▶</button>
+  </div>
+
+  <!-- CHAPTER 4 -->
+
+  <div class="chapter" id="ch4">
+    <div class="chapter-number">Chapter 4 of 5</div>
+    <div class="chapter-icon">🏴󠁧󠁢󠁳󠁣󠁴󠁿</div>
+    <h2 class="chapter-title">Coming Home</h2>
+    <div class="chapter-subtitle">1996 — After 700 Years</div>
+    <div class="divider"></div>
+    <p class="story-text">
+      In <span class="highlight">1996</span>, after exactly <span class="highlight">700 years</span> in England, the British Government agreed — finally — to return the Stone of Destiny to Scotland.
+    </p>
+    <p class="story-text">
+      On <span class="highlight">15 November 1996</span>, the stone crossed the border at Carter Bar. Thousands of Scots lined the streets of Edinburgh. Police motorcycle outriders. Crowds cheering. Tears flowing.
+      <span class="dramatic">Scotland exhaled for the first time in seven centuries.</span>
+    </p>
+    <div class="quote-box">
+      "It wasn't just a rock coming home. It was Scotland's pride, dignity, and identity — returned at last."
+    </div>
+    <p class="story-text">
+      The Stone now rests in the <span class="highlight">Crown Room of Edinburgh Castle</span> — alongside the Honours of Scotland, the oldest Crown Jewels in the British Isles.
+      In <span class="highlight">2023</span>, it briefly left Edinburgh for <span class="highlight">King Charles III's coronation</span> — then returned home once more.
+    </p>
+    <div class="facts">
+      <span class="fact-pill">📅 Returned November 1996</span>
+      <span class="fact-pill">👑 Used for Charles III in 2023</span>
+      <span class="fact-pill">🏰 Now in Edinburgh Castle</span>
+    </div>
+    <button class="next-btn" onclick="nextChapter(5)">Continue ▶</button>
+  </div>
+
+  <!-- CHAPTER 5 -->
+
+  <div class="chapter" id="ch5">
+    <div class="chapter-number">Chapter 5 of 5</div>
+    <div class="chapter-icon">✨</div>
+    <h2 class="chapter-title">Your Heritage</h2>
+    <div class="chapter-subtitle">You Are Now Part of the Story</div>
+    <div class="divider"></div>
+    <p class="story-text">
+      You have just held a piece of Scotland in your hands.
+      <span class="dramatic">The embroidered motif. The seeds. The puzzle. The tin.</span>
+      Each element chosen to carry a story forward — not as a souvenir to be forgotten, but as a living connection to the heritage of this land.
+    </p>
+    <p class="story-text">
+      Plant the wildflower seeds in your tin. Watch Scotland grow in your home.
+      Frame the completed puzzle. Wear the embroidered patch with pride.
+      <span class="highlight">You carry Edinburgh with you now.</span>
+    </p>
+    <div class="quote-box">
+      "History is not something that happened to other people. It is the story you choose to carry."
+    </div>
+    <p class="story-text">
+      Thank you for being part of <span class="highlight">TaleCode UK</span>.<br/>
+      Your reward is waiting below. 🎁
+    </p>
+    <button class="next-btn" onclick="showReward()">Claim Your Reward 🎁</button>
+  </div>
+
+</div>
+
+<!-- ══ REWARD ══ -->
+
+<div id="reward">
+  <div class="reward-icon">🎁</div>
+  <h2 class="reward-title">You Unlocked a Reward!</h2>
+  <p class="reward-sub">Thank you for experiencing TaleCode UK</p>
+  <div class="code-box">
+    <div class="code-label">Your Exclusive Discount Code</div>
+    <div class="discount-code">DESTINY15</div>
+    <div class="code-value">15% off your next TaleCode UK kit</div>
+  </div>
+  <p class="reward-msg">
+    Use code <strong style="color:#c8a951">DESTINY15</strong> at checkout on Etsy or our website for 15% off your next purchase. Collect the full Edinburgh Castle series — 3 designs, each with a different chapter of the story.
+  </p>
+  <button class="shop-btn" onclick="window.open('https://www.etsy.com/shop/TaleCodeUK','_blank')">
+    Shop Now on Etsy →
+  </button>
+  <div class="series-hint">
+    <p>
+      <strong>🏔️ Coming Soon — Scottish Highlands Edition</strong><br/>
+      The Stag. The Thistle. The Glen.<br/>
+      A new series. A new AR story. A new chapter.<br/>
+      <strong>Launching Month 6.</strong>
+    </p>
+  </div>
+</div>
+
+<script>
+  // Generate starfield
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s;`;
+    starsEl.appendChild(s);
+  }
+
+  let currentChapter = 1;
+  const totalChapters = 5;
+
+  function startStory() {
+    document.getElementById('splash').style.display = 'none';
+    document.getElementById('story-container').style.display = 'block';
+    updateProgress(1);
+    window.scrollTo(0, 0);
+  }
+
+  function nextChapter(n) {
+    document.getElementById('ch' + currentChapter).classList.remove('active');
+    currentChapter = n;
+    const next = document.getElementById('ch' + n);
+    if (next) {
+      next.classList.add('active');
+      updateProgress(n);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function showReward() {
+    document.getElementById('story-container').style.display = 'none';
+    const reward = document.getElementById('reward');
+    reward.classList.add('active');
+    updateProgress(6);
+    window.scrollTo(0, 0);
+  }
+
+  function updateProgress(chapter) {
+    const pct = Math.min((chapter / (totalChapters + 1)) * 100, 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+  }
+</script>
+
+</body>
+</html>
